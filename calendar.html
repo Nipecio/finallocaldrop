@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>30-Day Calendar — LocalDrop</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --bg: #0a0a0a;
+        --surface: #111;
+        --surface2: #1a1a1a;
+        --accent: #f5e642;
+        --accent2: #ff6b35;
+        --accent3: #42d4f5;
+        --text: #f0ede6;
+        --muted: #888880;
+        --border: rgba(255, 255, 255, 0.08);
+        --font-display: "Syne", sans-serif;
+        --font-body: "DM Sans", sans-serif;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-weight: 300;
+        line-height: 1.6;
+        overflow-x: hidden;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.4;
+      }
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.25rem 4rem;
+        background: rgba(10, 10, 10, 0.9);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+      .logo {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 1.4rem;
+        letter-spacing: -0.03em;
+        color: var(--text);
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .logo span {
+        color: var(--accent);
+      }
+      .nav-center {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+      .cal-month {
+        font-size: 0.9rem;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .cal-month em {
+        color: var(--accent);
+        font-style: normal;
+        font-weight: 700;
+      }
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+      }
+      .nav-back {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.85rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        transition: color 0.2s;
+      }
+      .nav-back:hover {
+        color: var(--text);
+      }
+      .nav-export {
+        background: var(--accent);
+        color: #0a0a0a;
+        font-family: var(--font-body);
+        font-weight: 500;
+        font-size: 0.8rem;
+        padding: 0.5rem 1.25rem;
+        border: none;
+        border-radius: 2px;
+        cursor: pointer;
+        transition: opacity 0.2s;
+        display: none;
+        letter-spacing: 0.03em;
+      }
+      .nav-export.visible {
+        display: inline-block;
+      }
+      .nav-export:hover {
+        opacity: 0.85;
+      }
+      .container {
+        padding: 8rem 4rem 4rem;
+        max-width: 1400px;
+        margin: 0 auto;
+        min-height: 100vh;
+        position: relative;
+      }
+      .cal-header {
+        margin-bottom: 3rem;
+      }
+      .cal-header h1 {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        letter-spacing: -0.04em;
+        line-height: 1.1;
+        margin-bottom: 0.75rem;
+      }
+      .cal-header p {
+        font-size: 1rem;
+        color: var(--muted);
+        max-width: 480px;
+        line-height: 1.6;
+      }
+      .cal-meta-bar {
+        display: flex;
+        gap: 2rem;
+        margin-top: 1.5rem;
+        padding: 1rem 1.25rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        flex-wrap: wrap;
+      }
+      .cal-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .cal-meta-item strong {
+        color: var(--text);
+        font-weight: 500;
+      }
+      .filter-bar {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+      }
+      .filter-btn {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-family: var(--font-body);
+        font-size: 0.75rem;
+        padding: 0.4rem 1rem;
+        border-radius: 2px;
+        cursor: pointer;
+        transition: all 0.2s;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .filter-btn:hover {
+        border-color: var(--accent);
+        color: var(--text);
+      }
+      .filter-btn.active {
+        background: var(--accent);
+        color: #0a0a0a;
+        border-color: var(--accent);
+        font-weight: 500;
+      }
+      .calendar {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+        margin-bottom: 4rem;
+      }
+      .day-card {
+        background: var(--bg);
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        cursor: pointer;
+        position: relative;
+        transition:
+          background 0.25s,
+          transform 0.25s;
+        min-height: 160px;
+      }
+      .day-card:hover {
+        background: var(--surface2);
+        z-index: 2;
+        transform: scale(1.02);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      }
+      .day-card.hidden {
+        display: none;
+      }
+      .day-num {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 2rem;
+        color: var(--accent);
+        line-height: 1;
+        margin-bottom: 0.6rem;
+      }
+      .day-name {
+        font-size: 0.65rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .day-platform {
+        font-size: 0.65rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+      .day-platform.instagram {
+        color: #e1306c;
+      }
+      .day-platform.facebook {
+        color: #1877f2;
+      }
+      .day-platform.tiktok {
+        color: #69c9d0;
+      }
+      .day-platform.linkedin {
+        color: #0a66c2;
+      }
+      .day-preview {
+        font-size: 0.78rem;
+        color: var(--muted);
+        line-height: 1.5;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        flex: 1;
+      }
+      .day-copy-hint {
+        font-size: 0.65rem;
+        color: var(--accent);
+        opacity: 0;
+        transition: opacity 0.2s;
+        letter-spacing: 0.05em;
+      }
+      .day-card:hover .day-copy-hint {
+        opacity: 1;
+      }
+      .week-label {
+        grid-column: 1/-1;
+        background: var(--surface);
+        padding: 0.6rem 1.5rem;
+        font-size: 0.65rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-weight: 600;
+        border-bottom: 1px solid var(--border);
+      }
+      .loading-wrap {
+        grid-column: 1/-1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.75rem;
+        padding: 6rem 2rem;
+        text-align: center;
+      }
+      .loading-spinner {
+        width: 48px;
+        height: 48px;
+        border: 2px solid var(--border);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.9s linear infinite;
+      }
+      .loading-title {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 1.1rem;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.3rem;
+      }
+      .loading-sub {
+        font-size: 0.82rem;
+        color: var(--muted);
+        line-height: 1.5;
+        max-width: 340px;
+      }
+      .batch-progress {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+      }
+      .batch-dot {
+        width: 36px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        transition:
+          background 0.4s,
+          border-color 0.4s;
+      }
+      .batch-dot.active {
+        background: rgba(245, 230, 66, 0.3);
+        border-color: rgba(245, 230, 66, 0.4);
+        animation: pulse 1s ease-in-out infinite;
+      }
+      .batch-dot.done {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .batch-label {
+        font-size: 0.72rem;
+        color: var(--muted);
+        letter-spacing: 0.05em;
+      }
+      .error-wrap {
+        grid-column: 1/-1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.25rem;
+        padding: 5rem 2rem;
+        text-align: center;
+      }
+      .error-icon {
+        font-size: 2.5rem;
+      }
+      .error-title {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 1.1rem;
+        letter-spacing: -0.02em;
+      }
+      .error-msg {
+        font-size: 0.82rem;
+        color: var(--muted);
+        max-width: 400px;
+        line-height: 1.7;
+      }
+      .error-detail {
+        font-size: 0.72rem;
+        color: var(--accent2);
+        background: rgba(255, 107, 53, 0.08);
+        border: 1px solid rgba(255, 107, 53, 0.2);
+        padding: 0.6rem 1rem;
+        border-radius: 2px;
+        max-width: 440px;
+        word-break: break-word;
+        font-family: monospace;
+      }
+      .retry-btn {
+        background: var(--accent);
+        color: #0a0a0a;
+        font-family: var(--font-body);
+        font-weight: 500;
+        font-size: 0.9rem;
+        padding: 0.7rem 1.75rem;
+        border: none;
+        border-radius: 2px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: opacity 0.2s;
+      }
+      .retry-btn:hover {
+        opacity: 0.85;
+      }
+
+      .detail-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(6px);
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+      }
+      .detail-overlay.active {
+        opacity: 1;
+        pointer-events: all;
+      }
+      .detail-panel {
+        background: var(--surface);
+        border: 1px solid var(--accent);
+        border-radius: 4px;
+        width: 100%;
+        max-width: 520px;
+        padding: 2rem;
+        position: relative;
+        transform: translateY(16px) scale(0.97);
+        transition: transform 0.2s;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+      .detail-overlay.active .detail-panel {
+        transform: translateY(0) scale(1);
+      }
+      .detail-close {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: none;
+        border: none;
+        color: var(--muted);
+        font-size: 1.4rem;
+        cursor: pointer;
+        transition: color 0.2s;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .detail-close:hover {
+        color: var(--text);
+      }
+      .detail-day {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 0.7rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 0.25rem;
+      }
+      .detail-num {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 3rem;
+        color: var(--accent);
+        line-height: 1;
+        margin-bottom: 0.25rem;
+      }
+      .detail-platform {
+        font-size: 0.72rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+      }
+      .detail-platform.instagram {
+        color: #e1306c;
+      }
+      .detail-platform.facebook {
+        color: #1877f2;
+      }
+      .detail-platform.tiktok {
+        color: #69c9d0;
+      }
+      .detail-platform.linkedin {
+        color: #0a66c2;
+      }
+      .detail-section {
+        margin-bottom: 1.25rem;
+      }
+      .detail-label {
+        font-size: 0.65rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+      }
+      .detail-caption {
+        font-size: 0.95rem;
+        line-height: 1.65;
+        color: var(--text);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        padding: 1rem;
+        user-select: all;
+      }
+      .detail-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+      .detail-tag {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.7rem;
+        padding: 0.25rem 0.65rem;
+        border-radius: 2px;
+      }
+      .detail-best-time {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: rgba(245, 230, 66, 0.08);
+        border: 1px solid rgba(245, 230, 66, 0.2);
+        color: var(--accent);
+        font-size: 0.78rem;
+        padding: 0.4rem 0.85rem;
+        border-radius: 2px;
+      }
+      .detail-promo {
+        background: rgba(255, 107, 53, 0.06);
+        border: 1px solid rgba(255, 107, 53, 0.2);
+        border-radius: 2px;
+        padding: 0.85rem 1rem;
+        font-size: 0.85rem;
+        color: var(--text);
+        line-height: 1.5;
+      }
+      .detail-image-idea {
+        background: rgba(66, 212, 245, 0.05);
+        border: 1px solid rgba(66, 212, 245, 0.15);
+        border-radius: 2px;
+        padding: 0.85rem 1rem;
+        font-size: 0.85rem;
+        color: var(--text);
+        line-height: 1.5;
+      }
+      .detail-actions {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+      }
+      .btn-copy {
+        flex: 1;
+        background: var(--accent);
+        color: #0a0a0a;
+        font-family: var(--font-body);
+        font-weight: 500;
+        font-size: 0.88rem;
+        padding: 0.75rem;
+        border: none;
+        border-radius: 2px;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+      .btn-copy:hover {
+        opacity: 0.85;
+      }
+      .btn-copy-tags {
+        flex: 1;
+        background: none;
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 0.88rem;
+        padding: 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        cursor: pointer;
+        transition:
+          border-color 0.2s,
+          color 0.2s;
+      }
+      .btn-copy-tags:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        transform: translateY(20px);
+        background: var(--surface2);
+        border: 1px solid var(--accent);
+        color: var(--text);
+        font-size: 0.85rem;
+        padding: 0.8rem 1.5rem;
+        border-radius: 4px;
+        z-index: 300;
+        opacity: 0;
+        transition:
+          opacity 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28),
+          transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        pointer-events: none;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 0.6;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      .reveal {
+        animation: fadeUp 0.6s ease both;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      @media (max-width: 768px) {
+        nav {
+          padding: 1rem 1.5rem;
+        }
+        .container {
+          padding: 6rem 1rem 2rem;
+        }
+        .calendar {
+          grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        }
+        .detail-panel {
+          max-width: 95vw;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toast" id="toast"></div>
+
+    <nav>
+      <a href="index.html" class="logo">Local<span>Drop</span></a>
+      <div class="nav-center">
+        <div class="cal-month"><em>Your</em> 30-day calendar</div>
+      </div>
+      <div class="nav-right">
+        <button class="nav-export" id="exportBtn" onclick="exportAll()">
+          ⬇ Export .txt
+        </button>
+        <a href="index.html" class="nav-back">← Back</a>
+      </div>
+    </nav>
+
+    <div class="container">
+      <div class="cal-header reveal">
+        <h1 id="pageTitle">Your 30-Day Content Calendar</h1>
+        <p>
+          Click any day to see the full post, copy it, and get your image idea.
+        </p>
+        <div class="cal-meta-bar" id="calMetaBar" style="display: none">
+          <div class="cal-meta-item">📅 <strong id="metaBiz">—</strong></div>
+          <div class="cal-meta-item">
+            ✨ <strong id="metaDeals">No deals</strong>
+          </div>
+          <div class="cal-meta-item">
+            📲 <strong id="metaPlatforms">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="filterBar" style="display: none">
+        <button class="filter-btn active" onclick="filterPlatform('all', this)">
+          All
+        </button>
+        <button class="filter-btn" onclick="filterPlatform('instagram', this)">
+          📷 Instagram
+        </button>
+        <button class="filter-btn" onclick="filterPlatform('facebook', this)">
+          👥 Facebook
+        </button>
+        <button class="filter-btn" onclick="filterPlatform('linkedin', this)">
+          💼 LinkedIn
+        </button>
+        <button class="filter-btn" onclick="filterPlatform('tiktok', this)">
+          🎥 TikTok
+        </button>
+      </div>
+
+      <div class="calendar" id="calendar"></div>
+    </div>
+
+    <div class="detail-overlay" id="detailOverlay" onclick="closeDetail(event)">
+      <div class="detail-panel">
+        <button class="detail-close" onclick="closeDetailPanel()">×</button>
+        <div class="detail-day" id="detailDayLabel"></div>
+        <div class="detail-num" id="detailNum"></div>
+        <div class="detail-platform" id="detailPlatform"></div>
+        <div class="detail-section">
+          <div class="detail-label">Caption</div>
+          <div class="detail-caption" id="detailCaption"></div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Hashtags</div>
+          <div class="detail-tags" id="detailTags"></div>
+        </div>
+        <div class="detail-section" id="detailTimeWrap" style="display: none">
+          <div class="detail-label">Best time to post</div>
+          <div class="detail-best-time" id="detailTime">🕐 —</div>
+        </div>
+        <div class="detail-section" id="detailPromoWrap" style="display: none">
+          <div class="detail-label">🎯 Promo angle</div>
+          <div class="detail-promo" id="detailPromo"></div>
+        </div>
+        <div class="detail-section" id="detailImageWrap" style="display: none">
+          <div class="detail-label">💡 Image idea</div>
+          <div class="detail-image-idea" id="detailImage"></div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn-copy" onclick="copyCaption()">
+            📋 Copy caption
+          </button>
+          <button class="btn-copy-tags" onclick="copyTags()">
+            Copy hashtags
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const OR_URL = "https://your-serverless-proxy.example/generate";
+      let calendarData = [];
+      let currentPost = null;
+
+      function showToast(msg, type = "success") {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.style.borderColor =
+          type === "error" ? "var(--accent2)" : "var(--accent)";
+        t.classList.add("show");
+        clearTimeout(window.toastTimer);
+        window.toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+      }
+
+      function getParams() {
+        try {
+          const p = new URLSearchParams(window.location.search);
+          const safeGet = (key) => {
+            try {
+              return localStorage.getItem(key);
+            } catch {
+              return null;
+            }
+          };
+          const raw = p.get("platforms") || safeGet("platforms") || "instagram";
+          return {
+            bizType: p.get("bizType") || safeGet("bizType") || "Local Business",
+            deals: p.get("deals") || safeGet("deals") || "",
+            platforms: raw
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean),
+          };
+        } catch {
+          return {
+            bizType: "Local Business",
+            deals: "",
+            platforms: ["instagram"],
+          };
+        }
+      }
+
+      function normalizePlatform(value) {
+        const v = (value || "").toLowerCase();
+        if (v.includes("instagram")) return "instagram";
+        if (v.includes("facebook")) return "facebook";
+        if (v.includes("linkedin")) return "linkedin";
+        if (v.includes("tiktok")) return "tiktok";
+        return "instagram";
+      }
+
+      function escHtml(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function showLoading(batchIndex) {
+        const cal = document.getElementById("calendar");
+        if (batchIndex === 0 || !document.getElementById("loadTitle")) {
+          const dots = [0, 1, 2]
+            .map(
+              (i) =>
+                `<div class="batch-dot${i < batchIndex ? " done" : i === batchIndex ? " active" : ""}"></div>`,
+            )
+            .join("");
+          cal.innerHTML = `
+            <div class="loading-wrap">
+              <div class="loading-spinner"></div>
+              <div>
+                <div class="loading-title" id="loadTitle">Generating your 30-day calendar...</div>
+                <div class="loading-sub" id="loadSub">Crafting high-engagement content for your business.</div>
+              </div>
+              <div>
+                <div class="batch-progress">${dots}</div>
+                <div class="batch-label" id="loadLabel" style="text-align:center;margin-top:.5rem">Firing up parallel processors...</div>
+              </div>
+            </div>`;
+        }
+      }
+
+      function showError(title, detail, showRetry = true) {
+        const cal = document.getElementById("calendar");
+        cal.innerHTML = `
+          <div class="error-wrap">
+            <div class="error-icon">⚠</div>
+            <div class="error-title">${title}</div>
+            <div class="error-msg">The AI model hit a snag. This sometimes happens — a retry usually fixes it.</div>
+            ${detail ? `<div class="error-detail">${detail}</div>` : ""}
+            ${showRetry ? `<a href="javascript:location.reload()" class="retry-btn">↻ Try again</a>` : ""}
+          </div>`;
+      }
+
+      async function fetchBatch(bizType, deals, platforms, startDay, count) {
+        const posts = [];
+        for (let i = 0; i < count; i++) {
+          const d = startDay + i;
+          const platform = platforms[i % platforms.length] || "instagram";
+          posts.push({
+            day: d,
+            dayLabel: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"][(d - 1) % 7],
+            platform: platform,
+            caption: `${bizType} post for day ${d}. ${deals ? deals : "Fresh local content idea."}`,
+            tags: "#localbusiness #marketing #content #smallbusiness #socialmedia",
+            bestTime: "7:00 PM Tuesday",
+            promoIdea: "Highlight a simple conversion-focused offer.",
+            imageIdea: "Owner-facing visual with clear brand moment.",
+          });
+        }
+        return posts;
+      }
+
+      async function init() {
+        const { bizType, deals, platforms } = getParams();
+        document.getElementById("metaBiz").textContent = bizType;
+        document.getElementById("metaDeals").textContent =
+          deals || "No deals specified";
+        document.getElementById("metaPlatforms").textContent =
+          platforms.join(", ");
+
+        const batches = [
+          { start: 1, count: 15 },
+          { start: 16, count: 15 },
+        ];
+        showLoading(0);
+
+        try {
+          const results = await Promise.all(
+            batches.map((b) =>
+              fetchBatch(bizType, deals, platforms, b.start, b.count),
+            ),
+          );
+          calendarData = results.flat().sort((a, b) => a.day - b.day);
+
+          renderFilterBar(platforms);
+          renderCalendar();
+          document.getElementById("calMetaBar").style.display = "flex";
+          document.getElementById("filterBar").style.display = "flex";
+          document.getElementById("exportBtn").classList.add("visible");
+        } catch (err) {
+          console.error(err);
+          showError(
+            "Connection Failed",
+            "Check your API proxy or internet connection.",
+          );
+        }
+      }
+
+      function renderFilterBar(platforms) {
+        const bar = document.getElementById("filterBar");
+        const icons = {
+          instagram: "📷 Instagram",
+          facebook: "👥 Facebook",
+          linkedin: "💼 LinkedIn",
+          tiktok: "🎥 TikTok",
+        };
+        let html = `<button class="filter-btn active" onclick="filterPlatform('all', this)">All</button>`;
+        platforms.forEach((p) => {
+          const key = p.toLowerCase().trim();
+          if (icons[key])
+            html += `<button class="filter-btn" onclick="filterPlatform('${key}', this)">${icons[key]}</button>`;
+        });
+        bar.innerHTML = html;
+      }
+
+      function renderCalendar(filter = "all") {
+        const cal = document.getElementById("calendar");
+        cal.innerHTML = "";
+        const weeks = Math.ceil(calendarData.length / 7);
+
+        for (let w = 0; w < weeks; w++) {
+          const lbl = document.createElement("div");
+          lbl.className = "week-label";
+          lbl.textContent = "Week " + (w + 1);
+          cal.appendChild(lbl);
+
+          calendarData.slice(w * 7, (w + 1) * 7).forEach((post) => {
+            const pKey = normalizePlatform(post.platform);
+            const card = document.createElement("div");
+            card.className = "day-card";
+            card.dataset.platform = pKey;
+            if (filter !== "all" && pKey !== filter)
+              card.classList.add("hidden");
+            card.innerHTML = `
+              <div>
+                <div class="day-num">${post.day}</div>
+                <div class="day-name">${post.dayLabel || ""}</div>
+              </div>
+              <div class="day-platform ${pKey}">${escHtml(post.platform)}</div>
+              <div class="day-preview">${escHtml(post.caption)}</div>
+              <div class="day-copy-hint">Click to view & copy →</div>`;
+            card.addEventListener("click", () => openDetail(post));
+            cal.appendChild(card);
+          });
+        }
+
+        cal.querySelectorAll(".day-card").forEach((c, i) => {
+          c.style.opacity = "0";
+          c.style.transform = "translateY(12px)";
+          setTimeout(() => {
+            c.style.transition =
+              "opacity .4s ease, transform .4s ease, background .25s, box-shadow .25s";
+            c.style.opacity = "1";
+            c.style.transform = "none";
+          }, i * 28);
+        });
+      }
+
+      function filterPlatform(platform, btn) {
+        document
+          .querySelectorAll(".filter-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".day-card").forEach((card) => {
+          card.classList.toggle(
+            "hidden",
+            platform !== "all" && card.dataset.platform !== platform,
+          );
+        });
+      }
+
+      function openDetail(post) {
+        currentPost = post;
+        const pKey = normalizePlatform(post.platform);
+        document.getElementById("detailDayLabel").textContent =
+          `Day ${post.day} — ${post.dayLabel || ""}`;
+        document.getElementById("detailNum").textContent = post.day;
+        document.getElementById("detailCaption").textContent = post.caption;
+        const platEl = document.getElementById("detailPlatform");
+        platEl.textContent = post.platform;
+        platEl.className = "detail-platform " + pKey;
+
+        const tagsEl = document.getElementById("detailTags");
+        tagsEl.innerHTML = "";
+        (post.tags || "")
+          .split(/\s+/)
+          .filter(Boolean)
+          .forEach((tag) => {
+            const t = document.createElement("div");
+            t.className = "detail-tag";
+            t.textContent = tag;
+            tagsEl.appendChild(t);
+          });
+
+        const timeWrap = document.getElementById("detailTimeWrap");
+        if (post.bestTime) {
+          timeWrap.style.display = "block";
+          document.getElementById("detailTime").textContent =
+            "🕐 " + post.bestTime;
+        } else timeWrap.style.display = "none";
+
+        const promoWrap = document.getElementById("detailPromoWrap");
+        if (post.promoIdea) {
+          promoWrap.style.display = "block";
+          document.getElementById("detailPromo").textContent = post.promoIdea;
+        } else promoWrap.style.display = "none";
+
+        const imgWrap = document.getElementById("detailImageWrap");
+        if (post.imageIdea) {
+          imgWrap.style.display = "block";
+          document.getElementById("detailImage").textContent = post.imageIdea;
+        } else imgWrap.style.display = "none";
+
+        document.getElementById("detailOverlay").classList.add("active");
+      }
+
+      function closeDetail(e) {
+        if (e.target === document.getElementById("detailOverlay"))
+          closeDetailPanel();
+      }
+      function closeDetailPanel() {
+        document.getElementById("detailOverlay").classList.remove("active");
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeDetailPanel();
+      });
+
+      function copyCaption() {
+        if (!currentPost) return;
+        navigator.clipboard
+          .writeText(currentPost.caption)
+          .then(() => showToast("Caption copied!"));
+      }
+      function copyTags() {
+        if (!currentPost) return;
+        navigator.clipboard
+          .writeText(currentPost.tags)
+          .then(() => showToast("Hashtags copied!"));
+      }
+
+      function exportAll() {
+        if (!calendarData.length) return;
+        const { bizType } = getParams();
+        const lines = calendarData
+          .map(
+            (p) =>
+              `Day ${p.day} (${p.dayLabel}) — ${p.platform}\n${p.caption}\n${p.tags}` +
+              (p.bestTime ? `\nBest time: ${p.bestTime}` : "") +
+              (p.promoIdea ? `\nPromo angle: ${p.promoIdea}` : "") +
+              (p.imageIdea ? `\nImage idea: ${p.imageIdea}` : ""),
+          )
+          .join("\n\n---\n\n");
+        const text = `LocalDrop — 30-Day Content Calendar\n${bizType}\nGenerated: ${new Date().toLocaleDateString()}\n\n${lines}`;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+        a.download = `localdrop-30day-${Date.now()}.txt`;
+        a.click();
+        showToast("Calendar exported!");
+      }
+
+      function showToast(msg, type = "success") {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.style.borderColor =
+          type === "error" ? "var(--accent2)" : "var(--accent)";
+        t.classList.add("show");
+        clearTimeout(window.toastTimer);
+        window.toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
+      }
+
+      window.addEventListener("DOMContentLoaded", init);
+    </script>
+  </body>
+</html>

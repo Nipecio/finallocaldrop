@@ -1,0 +1,2512 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LocalDrop — Social Media on Autopilot for Local Businesses</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --bg: #0a0a0a;
+        --surface: #111111;
+        --surface2: #1a1a1a;
+        --accent: #f5e642;
+        --accent2: #ff6b35;
+        --accent3: #42d4f5;
+        --text: #f0ede6;
+        --muted: #888880;
+        --border: rgba(255, 255, 255, 0.08);
+        --font-display: "Syne", sans-serif;
+        --font-body: "DM Sans", sans-serif;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-weight: 300;
+        line-height: 1.6;
+        overflow-x: hidden;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.4;
+      }
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.25rem 4rem;
+        background: rgba(10, 10, 10, 0.85);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+      .logo {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 1.4rem;
+        letter-spacing: -0.03em;
+        color: var(--text);
+        text-decoration: none;
+      }
+      .logo span {
+        color: var(--accent);
+      }
+      nav ul {
+        display: flex;
+        gap: 2.5rem;
+        list-style: none;
+        align-items: center;
+      }
+      nav ul a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 400;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        transition: color 0.2s;
+      }
+      nav ul a:hover {
+        color: var(--text);
+      }
+      .nav-cta {
+        background: var(--accent) !important;
+        color: #0a0a0a !important;
+        padding: 0.5rem 1.25rem;
+        border-radius: 2px;
+        font-weight: 500 !important;
+      }
+      #nav-user-area {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+      #nav-user-email {
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+      .nav-plan-badge {
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.2rem 0.6rem;
+        border-radius: 2px;
+      }
+      .nav-plan-badge.free {
+        background: var(--surface2);
+        color: var(--muted);
+        border: 1px solid var(--border);
+      }
+      .nav-plan-badge.starter {
+        background: rgba(245, 230, 66, 0.12);
+        color: var(--accent);
+        border: 1px solid rgba(245, 230, 66, 0.3);
+      }
+      .nav-plan-badge.growth {
+        background: rgba(66, 212, 245, 0.12);
+        color: var(--accent3);
+        border: 1px solid rgba(66, 212, 245, 0.3);
+      }
+      .nav-plan-badge.agency {
+        background: rgba(255, 107, 53, 0.12);
+        color: var(--accent2);
+        border: 1px solid rgba(255, 107, 53, 0.3);
+      }
+      .nav-signout {
+        background: none;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-family: var(--font-body);
+        font-size: 0.78rem;
+        padding: 0.35rem 0.9rem;
+        border-radius: 2px;
+        cursor: pointer;
+        transition:
+          color 0.2s,
+          border-color 0.2s;
+      }
+      .nav-signout:hover {
+        color: var(--text);
+        border-color: var(--text);
+      }
+
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 8rem 4rem 4rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-glow {
+        position: absolute;
+        top: -200px;
+        right: -200px;
+        width: 700px;
+        height: 700px;
+        background: radial-gradient(
+          circle,
+          rgba(245, 230, 66, 0.08) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+      .hero-glow2 {
+        position: absolute;
+        bottom: -100px;
+        left: -100px;
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(
+          circle,
+          rgba(255, 107, 53, 0.06) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+      .hero-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(245, 230, 66, 0.08);
+        border: 1px solid rgba(245, 230, 66, 0.2);
+        color: var(--accent);
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.4rem 1rem;
+        border-radius: 2px;
+        margin-bottom: 2rem;
+        width: fit-content;
+        animation: fadeUp 0.6s ease both;
+      }
+      .hero h1 {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: clamp(3.5rem, 8vw, 7rem);
+        line-height: 1;
+        letter-spacing: -0.04em;
+        max-width: 900px;
+        animation: fadeUp 0.6s 0.1s ease both;
+      }
+      .hero h1 em {
+        font-style: normal;
+        color: var(--accent);
+      }
+      .hero-sub {
+        font-size: 1.15rem;
+        color: var(--muted);
+        max-width: 520px;
+        margin-top: 1.5rem;
+        line-height: 1.7;
+        animation: fadeUp 0.6s 0.2s ease both;
+      }
+      .hero-actions {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        margin-top: 2.5rem;
+        animation: fadeUp 0.6s 0.3s ease both;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #0a0a0a;
+        font-family: var(--font-body);
+        font-weight: 500;
+        font-size: 0.95rem;
+        padding: 0.9rem 2rem;
+        border: none;
+        border-radius: 2px;
+        cursor: pointer;
+        transition:
+          transform 0.15s,
+          opacity 0.15s;
+        text-decoration: none;
+        display: inline-block;
+      }
+      .btn-primary:hover {
+        opacity: 0.88;
+        transform: translateY(-1px);
+      }
+      .btn-ghost {
+        color: var(--muted);
+        font-size: 0.9rem;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        transition: color 0.2s;
+      }
+      .btn-ghost:hover {
+        color: var(--text);
+      }
+
+      .hero-biz-types {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 3.5rem;
+        animation: fadeUp 0.6s 0.4s ease both;
+      }
+      .hero-biz-types > span {
+        font-size: 0.75rem;
+        color: var(--muted);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .biz-tags {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .biz-tag {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.75rem;
+        padding: 0.3rem 0.75rem;
+        border-radius: 2px;
+      }
+
+      .marquee-wrap {
+        overflow: hidden;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        padding: 1rem 0;
+        background: var(--surface);
+        margin: 2rem 0 0;
+      }
+      .marquee-track {
+        display: flex;
+        gap: 3rem;
+        width: max-content;
+        animation: marquee 20s linear infinite;
+      }
+      .marquee-item {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 0.8rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--muted);
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+      .marquee-dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--accent);
+        display: inline-block;
+      }
+
+      .section {
+        padding: 7rem 4rem;
+        position: relative;
+      }
+      .section-label {
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 1rem;
+      }
+      .section-title {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: clamp(2rem, 4vw, 3.5rem);
+        letter-spacing: -0.03em;
+        line-height: 1.05;
+        max-width: 600px;
+      }
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1px;
+        margin-top: 4rem;
+        background: var(--border);
+        border: 1px solid var(--border);
+      }
+      .step {
+        background: var(--bg);
+        padding: 2.5rem;
+        transition: background 0.3s;
+      }
+      .step:hover {
+        background: var(--surface);
+      }
+      .step-num {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 3.5rem;
+        color: rgba(245, 230, 66, 0.12);
+        line-height: 1;
+        margin-bottom: 1.25rem;
+        letter-spacing: -0.04em;
+      }
+      .step h3 {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 1.2rem;
+        margin-bottom: 0.75rem;
+        letter-spacing: -0.02em;
+      }
+      .step p {
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.7;
+      }
+
+      .demo-section {
+        padding: 7rem 4rem;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+      }
+      .demo-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.4fr;
+        gap: 5rem;
+        align-items: start;
+        margin-top: 4rem;
+      }
+      .demo-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      .demo-form label,
+      .modal-field label {
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 0.25rem;
+        display: block;
+      }
+      .demo-form select,
+      .demo-form textarea,
+      .modal-field input {
+        width: 100%;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 0.9rem;
+        padding: 0.8rem 1rem;
+        border-radius: 2px;
+        outline: none;
+        transition: border-color 0.2s;
+        appearance: none;
+      }
+      .demo-form select:focus,
+      .demo-form textarea:focus,
+      .modal-field input:focus {
+        border-color: var(--accent);
+      }
+      .demo-form textarea {
+        resize: none;
+        height: 80px;
+      }
+
+      .platform-selector {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-top: 0.5rem;
+      }
+      .platform-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+      }
+      .platform-checkbox input[type="checkbox"] {
+        cursor: pointer;
+        width: 16px;
+        height: 16px;
+        accent-color: var(--accent);
+      }
+      .platform-checkbox label {
+        margin: 0;
+        cursor: pointer;
+        font-size: 0.9rem;
+        text-transform: none;
+        font-weight: 400;
+      }
+
+      .demo-btn {
+        background: var(--accent);
+        color: #0a0a0a;
+        font-family: var(--font-body);
+        font-weight: 500;
+        font-size: 0.95rem;
+        padding: 0.9rem;
+        border: none;
+        border-radius: 2px;
+        cursor: pointer;
+        transition: opacity 0.2s;
+        width: 100%;
+        margin-top: 0.5rem;
+      }
+      .demo-btn:hover {
+        opacity: 0.85;
+      }
+      .demo-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .demo-auth-gate {
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        padding: 1.25rem;
+        text-align: center;
+        margin-top: 0.5rem;
+      }
+      .demo-auth-gate p {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-bottom: 0.75rem;
+        line-height: 1.5;
+      }
+      .demo-auth-gate a,
+      .upgrade-nudge a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      .plan-perks {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        padding: 1rem 1.25rem;
+        margin-top: 0.75rem;
+        display: none;
+      }
+      .plan-perks.visible {
+        display: block;
+      }
+      .plan-perks-title {
+        font-size: 0.7rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 0.6rem;
+      }
+      .plan-perks-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+      .plan-perk {
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .plan-perk .dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .perk-locked {
+        color: var(--muted);
+      }
+      .perk-locked .dot {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+      }
+      .perk-active {
+        color: var(--text);
+      }
+      .perk-active .dot {
+        background: var(--accent);
+      }
+      .upgrade-nudge {
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border);
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .calendar-preview {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .cal-header {
+        background: var(--surface2);
+        padding: 1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+      }
+      .cal-header-left {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .cal-header span {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.05em;
+      }
+      .cal-badge {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 2px;
+        font-weight: 500;
+      }
+      .cal-badge.preview {
+        background: rgba(245, 230, 66, 0.12);
+        color: var(--accent);
+      }
+      .cal-badge.generated {
+        background: rgba(66, 245, 100, 0.12);
+        color: #42f564;
+      }
+      .cal-actions {
+        display: flex;
+        gap: 0.5rem;
+      }
+      .cal-action-btn {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-family: var(--font-body);
+        font-size: 0.72rem;
+        padding: 0.3rem 0.75rem;
+        border-radius: 2px;
+        cursor: pointer;
+        transition:
+          color 0.2s,
+          border-color 0.2s;
+        display: none;
+        letter-spacing: 0.05em;
+      }
+      .cal-action-btn.visible {
+        display: inline-block;
+      }
+      .cal-action-btn:hover {
+        color: var(--text);
+        border-color: var(--text);
+      }
+      .cal-posts {
+        padding: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        max-height: 520px;
+        overflow-y: auto;
+      }
+      .cal-posts::-webkit-scrollbar {
+        width: 3px;
+      }
+      .cal-posts::-webkit-scrollbar-thumb {
+        background: var(--border);
+      }
+      .cal-post {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        padding: 0.85rem 1rem;
+        display: flex;
+        gap: 0.75rem;
+        align-items: flex-start;
+        opacity: 0;
+        transform: translateY(8px);
+        transition:
+          opacity 0.4s,
+          transform 0.4s;
+      }
+      .cal-post.visible {
+        opacity: 1;
+        transform: none;
+      }
+      .cal-day {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 0.65rem;
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+      .cal-day.week1 {
+        background: var(--accent);
+        color: #0a0a0a;
+      }
+      .cal-day.week2 {
+        background: rgba(245, 230, 66, 0.2);
+        color: var(--accent);
+      }
+      .cal-day.week3 {
+        background: rgba(66, 212, 245, 0.2);
+        color: var(--accent3);
+      }
+      .cal-day.week4 {
+        background: rgba(255, 107, 53, 0.2);
+        color: var(--accent2);
+      }
+      .cal-post-content {
+        flex: 1;
+        min-width: 0;
+      }
+      .cal-platform {
+        font-size: 0.65rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        font-weight: 500;
+        margin-bottom: 0.2rem;
+      }
+      .cal-platform.instagram {
+        color: #e1306c;
+      }
+      .cal-platform.facebook {
+        color: #1877f2;
+      }
+      .cal-platform.tiktok {
+        color: #69c9d0;
+      }
+      .cal-platform.linkedin {
+        color: #0a66c2;
+      }
+      .cal-caption {
+        font-size: 0.8rem;
+        color: var(--text);
+        line-height: 1.5;
+        word-break: break-word;
+      }
+      .cal-tags {
+        font-size: 0.72rem;
+        color: var(--muted);
+        margin-top: 0.3rem;
+      }
+      .cal-meta {
+        display: flex;
+        gap: 1rem;
+        margin-top: 0.4rem;
+        flex-wrap: wrap;
+      }
+      .cal-time {
+        font-size: 0.68rem;
+        color: var(--accent);
+        background: rgba(245, 230, 66, 0.08);
+        border: 1px solid rgba(245, 230, 66, 0.15);
+        padding: 0.15rem 0.5rem;
+        border-radius: 2px;
+      }
+      .cal-promo {
+        font-size: 0.68rem;
+        color: var(--accent2);
+        background: rgba(255, 107, 53, 0.08);
+        border: 1px solid rgba(255, 107, 53, 0.15);
+        padding: 0.15rem 0.5rem;
+        border-radius: 2px;
+      }
+      .cal-week-label {
+        font-size: 0.65rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        padding: 0.5rem 0.25rem 0.25rem;
+        font-weight: 500;
+      }
+      .upgrade-wall {
+        border: 1px solid rgba(245, 230, 66, 0.3);
+        border-radius: 2px;
+        padding: 1.5rem;
+        background: rgba(245, 230, 66, 0.04);
+        margin-top: 0.5rem;
+      }
+      .upgrade-wall-title {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 1rem;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.4rem;
+      }
+      .upgrade-wall-sub {
+        font-size: 0.82rem;
+        color: var(--muted);
+        line-height: 1.6;
+        margin-bottom: 1rem;
+      }
+      .upgrade-wall-sub strong {
+        color: var(--text);
+      }
+      .upgrade-wall-plans {
+        display: flex;
+        gap: 0.5rem;
+      }
+      .upgrade-wall-plan {
+        flex: 1;
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        padding: 0.65rem 0.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.2s;
+      }
+      .upgrade-wall-plan:hover {
+        border-color: var(--accent);
+      }
+      .upgrade-wall-plan-name {
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        margin-bottom: 0.2rem;
+      }
+      .upgrade-wall-plan-price {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 1rem;
+      }
+      .upgrade-wall-used-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: rgba(255, 107, 53, 0.1);
+        border: 1px solid rgba(255, 107, 53, 0.25);
+        color: var(--accent2);
+        font-size: 0.7rem;
+        font-weight: 500;
+        padding: 0.25rem 0.6rem;
+        border-radius: 2px;
+        margin-bottom: 0.75rem;
+      }
+
+      .testimonials {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1px;
+        margin-top: 4rem;
+        background: var(--border);
+        border: 1px solid var(--border);
+      }
+      .testimonial {
+        background: var(--bg);
+        padding: 2rem;
+        transition: background 0.3s;
+      }
+      .testimonial:hover {
+        background: var(--surface);
+      }
+      .testimonial-text {
+        font-size: 0.92rem;
+        line-height: 1.7;
+        color: var(--text);
+        margin-bottom: 1.25rem;
+      }
+      .testimonial-author {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .author-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--surface2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 0.75rem;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+      .author-name {
+        font-size: 0.85rem;
+        font-weight: 500;
+      }
+      .author-biz {
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1px;
+        margin-top: 4rem;
+        background: var(--border);
+        border: 1px solid var(--border);
+      }
+      .pricing-card {
+        background: var(--bg);
+        padding: 2.5rem;
+        position: relative;
+        transition: background 0.3s;
+      }
+      .pricing-card.featured {
+        background: var(--surface);
+      }
+      .pricing-card:hover {
+        background: var(--surface);
+      }
+      .pricing-label {
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 1.25rem;
+      }
+      .pricing-price {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 3rem;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        margin-bottom: 0.25rem;
+      }
+      .pricing-price sup {
+        font-size: 1.2rem;
+        vertical-align: super;
+        font-weight: 700;
+      }
+      .pricing-period {
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-bottom: 1.75rem;
+      }
+      .pricing-features {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+        margin-bottom: 2rem;
+      }
+      .pricing-features li {
+        font-size: 0.88rem;
+        color: var(--muted);
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        line-height: 1.4;
+      }
+      .pricing-features li::before {
+        content: "";
+        width: 5px;
+        height: 5px;
+        min-width: 5px;
+        border-radius: 50%;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        flex-shrink: 0;
+        margin-top: 0.45em;
+      }
+      .pricing-features li.active {
+        color: var(--text);
+      }
+      .pricing-features li.active::before {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .btn-outline {
+        display: block;
+        text-align: center;
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 0.88rem;
+        padding: 0.75rem;
+        border-radius: 2px;
+        text-decoration: none;
+        background: none;
+        width: 100%;
+        cursor: pointer;
+        transition:
+          border-color 0.2s,
+          color 0.2s;
+      }
+      .btn-outline:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .featured-tag {
+        position: absolute;
+        top: -1px;
+        right: 2rem;
+        background: var(--accent);
+        color: #0a0a0a;
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.3rem 0.75rem;
+      }
+      .plan-diff {
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border);
+      }
+      .plan-diff-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.75rem;
+        color: var(--accent);
+        font-weight: 500;
+      }
+
+      .faq-list {
+        margin-top: 3rem;
+        border-top: 1px solid var(--border);
+      }
+      .faq-item {
+        border-bottom: 1px solid var(--border);
+        padding: 1.5rem 0;
+        cursor: pointer;
+      }
+      .faq-q {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 1rem;
+        letter-spacing: -0.01em;
+      }
+      .faq-icon {
+        width: 24px;
+        height: 24px;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        color: var(--muted);
+        transition: transform 0.3s;
+        flex-shrink: 0;
+      }
+      .faq-item.open .faq-icon {
+        transform: rotate(45deg);
+        color: var(--accent);
+      }
+      .faq-a {
+        font-size: 0.9rem;
+        color: var(--muted);
+        line-height: 1.7;
+        max-height: 0;
+        overflow: hidden;
+        transition:
+          max-height 0.3s ease,
+          padding 0.3s;
+      }
+      .faq-item.open .faq-a {
+        max-height: 200px;
+        padding-top: 0.75rem;
+      }
+
+      .cta-section {
+        padding: 8rem 4rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .cta-glow {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 600px;
+        height: 300px;
+        background: radial-gradient(
+          ellipse,
+          rgba(245, 230, 66, 0.07) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+      .cta-section h2 {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: clamp(2.5rem, 6vw, 5rem);
+        letter-spacing: -0.04em;
+        line-height: 1;
+        margin-bottom: 1.5rem;
+        position: relative;
+      }
+      .cta-section p {
+        color: var(--muted);
+        font-size: 1rem;
+        margin-bottom: 2.5rem;
+        position: relative;
+      }
+
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 2.5rem 4rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      footer p {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .footer-links {
+        display: flex;
+        gap: 2rem;
+        list-style: none;
+      }
+      .footer-links a {
+        font-size: 0.8rem;
+        color: var(--muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .footer-links a:hover {
+        color: var(--text);
+      }
+
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(8px);
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s;
+      }
+      .modal-overlay.active {
+        opacity: 1;
+        pointer-events: all;
+      }
+      .modal {
+        background: var(--surface);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 4px;
+        width: 100%;
+        max-width: 420px;
+        padding: 2.5rem;
+        position: relative;
+        transform: translateY(16px);
+        transition: transform 0.25s;
+      }
+      .modal-overlay.active .modal {
+        transform: translateY(0);
+      }
+      .modal-close {
+        position: absolute;
+        top: 1.25rem;
+        right: 1.25rem;
+        background: none;
+        border: none;
+        color: var(--muted);
+        font-size: 1.4rem;
+        cursor: pointer;
+        line-height: 1;
+        transition: color 0.2s;
+      }
+      .modal-close:hover {
+        color: var(--text);
+      }
+      .modal-logo {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 1.3rem;
+        letter-spacing: -0.03em;
+        margin-bottom: 0.3rem;
+      }
+      .modal-logo span {
+        color: var(--accent);
+      }
+      .modal-tagline {
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin-bottom: 2rem;
+      }
+      .modal-tabs {
+        display: flex;
+        margin-bottom: 1.75rem;
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .modal-tab {
+        flex: 1;
+        background: none;
+        border: none;
+        color: var(--muted);
+        font-family: var(--font-body);
+        font-size: 0.8rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 0.65rem;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          color 0.2s;
+      }
+      .modal-tab.active {
+        background: var(--accent);
+        color: #0a0a0a;
+        font-weight: 500;
+      }
+      .modal-field {
+        margin-bottom: 1rem;
+      }
+      .modal-submit {
+        width: 100%;
+        background: var(--accent);
+        color: #0a0a0a;
+        font-family: var(--font-body);
+        font-weight: 500;
+        font-size: 0.95rem;
+        padding: 0.85rem;
+        border: none;
+        border-radius: 2px;
+        cursor: pointer;
+        transition: opacity 0.2s;
+        margin-top: 0.5rem;
+      }
+      .modal-submit:hover {
+        opacity: 0.85;
+      }
+      .modal-submit:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .modal-msg {
+        font-size: 0.82rem;
+        margin-top: 1rem;
+        padding: 0.7rem 1rem;
+        border-radius: 2px;
+        display: none;
+        line-height: 1.5;
+      }
+      .modal-msg.error {
+        background: rgba(255, 107, 53, 0.1);
+        border: 1px solid rgba(255, 107, 53, 0.3);
+        color: var(--accent2);
+        display: block;
+      }
+      .modal-msg.success {
+        background: rgba(245, 230, 66, 0.08);
+        border: 1px solid rgba(245, 230, 66, 0.25);
+        color: var(--accent);
+        display: block;
+      }
+
+      .plan-modal {
+        background: var(--surface);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 4px;
+        width: 100%;
+        max-width: 560px;
+        padding: 2.5rem;
+        position: relative;
+        transform: translateY(16px);
+        transition: transform 0.25s;
+      }
+      .modal-overlay.active .plan-modal {
+        transform: translateY(0);
+      }
+      .plan-modal-title {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 1.5rem;
+        letter-spacing: -0.03em;
+        margin-bottom: 0.4rem;
+      }
+      .plan-modal-sub {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-bottom: 2rem;
+      }
+      .plan-select-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+      }
+      .plan-select-card {
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        padding: 1.25rem;
+        cursor: pointer;
+        transition:
+          border-color 0.2s,
+          background 0.2s;
+      }
+      .plan-select-card:hover {
+        border-color: var(--accent);
+        background: var(--surface2);
+      }
+      .plan-select-card.selected {
+        border-color: var(--accent);
+        background: rgba(245, 230, 66, 0.05);
+      }
+      .plan-select-name {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 1rem;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.15rem;
+      }
+      .plan-select-price {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-bottom: 0.75rem;
+      }
+      .plan-select-features {
+        font-size: 0.75rem;
+        color: var(--muted);
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+      .plan-select-features .f {
+        display: flex;
+        gap: 0.4rem;
+        align-items: center;
+      }
+      .plan-select-features .f::before {
+        content: "•";
+        color: var(--accent);
+        font-size: 0.7rem;
+      }
+      .plan-confirm-btn {
+        width: 100%;
+        background: var(--accent);
+        color: #0a0a0a;
+        font-family: var(--font-body);
+        font-weight: 500;
+        font-size: 0.95rem;
+        padding: 0.85rem;
+        border: none;
+        border-radius: 2px;
+        cursor: pointer;
+        transition: opacity 0.2s;
+        margin-top: 1.25rem;
+      }
+      .plan-confirm-btn:hover {
+        opacity: 0.85;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        transform: translateY(20px);
+        background: var(--surface2);
+        border: 1px solid var(--accent);
+        color: var(--text);
+        font-size: 0.85rem;
+        padding: 0.8rem 1.5rem;
+        border-radius: 4px;
+        z-index: 300;
+        opacity: 0;
+        transition:
+          opacity 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28),
+          transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        pointer-events: none;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes marquee {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(-50%);
+        }
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        transition:
+          opacity 0.6s ease,
+          transform 0.6s ease;
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: none;
+      }
+
+      @media (max-width: 900px) {
+        nav,
+        footer,
+        .hero,
+        .section,
+        .demo-section,
+        .cta-section {
+          padding-left: 1.5rem;
+          padding-right: 1.5rem;
+        }
+        .demo-grid,
+        .steps,
+        .testimonials,
+        .pricing-grid,
+        .plan-select-grid {
+          grid-template-columns: 1fr;
+        }
+        nav ul {
+          gap: 1rem;
+          flex-wrap: wrap;
+          justify-content: flex-end;
+        }
+        .hero {
+          min-height: auto;
+          padding-top: 8rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toast" id="toast"></div>
+
+    <nav>
+      <a href="index.html" class="logo">Local<span>Drop</span></a>
+      <ul id="nav-links">
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#demo">Try it</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li id="nav-auth-li">
+          <a href="#" class="nav-cta" onclick="openModal(event, 'auth')"
+            >Get started</a
+          >
+        </li>
+      </ul>
+      <div id="nav-user-area" style="display: none">
+        <span id="nav-user-email"></span>
+        <span class="nav-plan-badge free" id="nav-plan-badge">Free</span>
+        <button class="nav-signout" onclick="signOut()">Sign out</button>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-glow"></div>
+      <div class="hero-glow2"></div>
+      <div class="hero-tag">📲 Social media — done for you</div>
+      <h1>Your shop.<br />Always <em>posting.</em></h1>
+      <p class="hero-sub">
+        LocalDrop turns your business into a 30-day content machine in 60
+        seconds. No agencies. No Canva. No guesswork.
+      </p>
+      <div class="hero-actions">
+        <a href="#demo" class="btn-primary" id="heroTryBtn">Try it free →</a>
+        <a href="#how" class="btn-ghost">See how it works ↓</a>
+      </div>
+      <div class="hero-biz-types">
+        <span>Built for</span>
+        <div class="biz-tags">
+          <span class="biz-tag">🔧 Mechanics</span>
+          <span class="biz-tag">🍬 Sweet shops</span>
+          <span class="biz-tag">🏊 Pool cleaners</span>
+          <span class="biz-tag">💈 Barbershops</span>
+          <span class="biz-tag">💅 Nail salons</span>
+          <span class="biz-tag">🍕 Restaurants</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee-wrap">
+      <div class="marquee-track">
+        <div class="marquee-item">
+          <span class="marquee-dot"></span> Instagram captions
+        </div>
+        <div class="marquee-item">
+          <span class="marquee-dot"></span> Facebook posts
+        </div>
+        <div class="marquee-item">
+          <span class="marquee-dot"></span> 30-day calendar
+        </div>
+        <div class="marquee-item">
+          <span class="marquee-dot"></span> Hashtag sets
+        </div>
+        <div class="marquee-item">
+          <span class="marquee-dot"></span> Promo ideas
+        </div>
+        <div class="marquee-item">
+          <span class="marquee-dot"></span> Best posting times
+        </div>
+        <div class="marquee-item">
+          <span class="marquee-dot"></span> Seasonal specials
+        </div>
+        <div class="marquee-item">
+          <span class="marquee-dot"></span> TikTok captions
+        </div>
+        <div class="marquee-item">
+          <span class="marquee-dot"></span> LinkedIn captions
+        </div>
+        <div class="marquee-item">
+          <span class="marquee-dot"></span> Instagram captions
+        </div>
+      </div>
+    </div>
+
+    <section class="section" id="how">
+      <div class="reveal">
+        <div class="section-label">How it works</div>
+        <h2 class="section-title">Three steps. Thirty days of content.</h2>
+      </div>
+      <div class="steps reveal">
+        <div class="step">
+          <div class="step-num">01</div>
+          <h3>Tell us your business</h3>
+          <p>
+            Pick your business type and tell us about any deals, specials, or
+            events coming up this month.
+          </p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <h3>We generate your calendar</h3>
+          <p>
+            LocalDrop creates a full 30-day content calendar with captions,
+            hashtags, and the best times to post — tailored to your business.
+          </p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <h3>Copy, paste, done</h3>
+          <p>
+            Just copy each post when the day comes. No design skills. No
+            copywriting. No agency fees. Just results.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-section" id="demo">
+      <div class="reveal">
+        <div class="section-label">Try it now free</div>
+        <h2 class="section-title">See your content calendar in 10 seconds.</h2>
+      </div>
+
+      <div class="demo-grid">
+        <div class="demo-form reveal">
+          <div>
+            <label>Social media platforms</label>
+            <div class="platform-selector">
+              <label class="platform-checkbox"
+                ><input
+                  type="checkbox"
+                  id="platformInstagram"
+                  value="instagram"
+                  checked
+                />
+                Instagram</label
+              >
+              <label class="platform-checkbox"
+                ><input
+                  type="checkbox"
+                  id="platformFacebook"
+                  value="facebook"
+                  checked
+                />
+                Facebook</label
+              >
+              <label class="platform-checkbox"
+                ><input
+                  type="checkbox"
+                  id="platformLinkedIn"
+                  value="linkedin"
+                />
+                LinkedIn</label
+              >
+              <label class="platform-checkbox"
+                ><input type="checkbox" id="platformTikTok" value="tiktok" />
+                TikTok</label
+              >
+            </div>
+          </div>
+
+          <div>
+            <label for="bizType">Business type</label>
+            <select id="bizType">
+              <option value="">Select your business...</option>
+              <option value="auto mechanic garage">Auto mechanic garage</option>
+              <option value="sweet shop candy store">
+                Sweet shop candy store
+              </option>
+              <option value="pool cleaning service">
+                Pool cleaning service
+              </option>
+              <option value="barbershop">Barbershop</option>
+              <option value="nail salon">Nail salon</option>
+              <option value="restaurant takeaway">Restaurant takeaway</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="deals"
+              >Any specials or deals this month? optional</label
+            >
+            <textarea
+              id="deals"
+              placeholder="e.g. 20% off oil changes, new summer menu, back to school discount..."
+            ></textarea>
+          </div>
+
+          <button class="demo-btn" id="generateBtn" onclick="handleGenerate()">
+            Generate my content calendar
+          </button>
+
+          <div class="plan-perks" id="planPerks">
+            <div class="plan-perks-title">Your plan includes</div>
+            <div class="plan-perks-list" id="planPerksList"></div>
+            <div
+              class="upgrade-nudge"
+              id="upgradeNudge"
+              style="display: none"
+            ></div>
+          </div>
+
+          <div class="demo-auth-gate" id="authGate">
+            <p>
+              Create a free account to generate your calendar — takes 30
+              seconds.
+            </p>
+            <button
+              class="btn-primary"
+              style="width: 100%; text-align: center"
+              onclick="openModal(event, 'auth')"
+            >
+              Sign up free
+            </button>
+            <p style="margin-top: 0.75rem; font-size: 0.78rem">
+              Already have an account?
+              <a
+                href="#"
+                onclick="
+                  openModal(event, 'auth');
+                  switchTab('signin');
+                "
+                >Sign in</a
+              >
+            </p>
+          </div>
+        </div>
+
+        <div class="calendar-preview reveal">
+          <div class="cal-header">
+            <div class="cal-header-left">
+              <span id="calTitle">Your Content Calendar</span>
+              <span class="cal-badge preview" id="calBadge">preview</span>
+            </div>
+            <div class="cal-actions">
+              <button
+                class="cal-action-btn"
+                id="copyAllBtn"
+                onclick="copyAllPosts()"
+              >
+                Copy all posts
+              </button>
+              <button
+                class="cal-action-btn"
+                id="downloadBtn"
+                onclick="downloadPosts()"
+              >
+                Download .txt
+              </button>
+            </div>
+          </div>
+          <div class="cal-posts" id="calPosts">
+            <div class="cal-post visible">
+              <div class="cal-day week1">1</div>
+              <div class="cal-post-content">
+                <div class="cal-platform instagram">Instagram & Facebook</div>
+                <div class="cal-caption" style="color: var(--muted)">
+                  Create a free account and hit generate to see your custom
+                  content calendar...
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="testimonials">
+      <div class="reveal">
+        <div class="section-label">Real businesses</div>
+        <h2 class="section-title">They used to hate social media.</h2>
+      </div>
+      <div class="testimonials reveal">
+        <div class="testimonial">
+          <p class="testimonial-text">
+            I’m under cars all day. I don’t have time to think about Instagram.
+            LocalDrop gives me a whole month of posts in like a minute.
+          </p>
+          <div class="testimonial-author">
+            <div class="author-avatar">DT</div>
+            <div>
+              <div class="author-name">Derek T.</div>
+              <div class="author-biz">DampT Auto Repairs, Houston</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial">
+          <p class="testimonial-text">
+            We’re a small sweet shop, no marketing budget. LocalDrop is the
+            first thing that actually made us look professional online.
+          </p>
+          <div class="testimonial-author">
+            <div class="author-avatar">MS</div>
+            <div>
+              <div class="author-name">Maria S.</div>
+              <div class="author-biz">Sugar Rush Sweets, Austin</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial">
+          <p class="testimonial-text">
+            Pool season is crazy busy. I never had time to post. Now I just copy
+            and paste from my calendar every few days.
+          </p>
+          <div class="testimonial-author">
+            <div class="author-avatar">JR</div>
+            <div>
+              <div class="author-name">James R.</div>
+              <div class="author-biz">ClearBlue Pool Co., Tampa</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="section"
+      id="pricing"
+      style="background: var(--surface); border-top: 1px solid var(--border)"
+    >
+      <div class="reveal">
+        <div class="section-label">Pricing</div>
+        <h2 class="section-title">Less than one customer’s worth.</h2>
+      </div>
+      <div class="pricing-grid reveal">
+        <div class="pricing-card">
+          <div class="pricing-label">Free</div>
+          <div class="pricing-price"><sup>$</sup>0</div>
+          <div class="pricing-period">forever</div>
+          <ul class="pricing-features">
+            <li class="active">1 business profile</li>
+            <li class="active">7-day content preview</li>
+            <li class="active">Instagram & Facebook</li>
+            <li class="active">Hashtag sets</li>
+            <li>Full 30-day calendar</li>
+            <li>Best posting times</li>
+            <li>Promo post ideas</li>
+            <li>TikTok & LinkedIn</li>
+            <li>Download export</li>
+          </ul>
+          <button class="btn-outline" onclick="openModal(event, 'auth')">
+            Get started
+          </button>
+        </div>
+        <div class="pricing-card">
+          <div class="pricing-label">Starter</div>
+          <div class="pricing-price"><sup>$</sup>19</div>
+          <div class="pricing-period">per month</div>
+          <ul class="pricing-features">
+            <li class="active">1 business profile</li>
+            <li class="active">Full 30-day calendar</li>
+            <li class="active">Instagram & Facebook</li>
+            <li class="active">Hashtag sets</li>
+            <li class="active">Best posting times</li>
+            <li>Promo post ideas</li>
+            <li>TikTok & LinkedIn</li>
+            <li>Download export</li>
+          </ul>
+          <button class="btn-outline" onclick="openPlanModal('starter')">
+            Get Starter
+          </button>
+        </div>
+        <div class="pricing-card featured">
+          <div class="featured-tag">Most popular</div>
+          <div class="pricing-label">Growth</div>
+          <div class="pricing-price"><sup>$</sup>29</div>
+          <div class="pricing-period">per month</div>
+          <ul class="pricing-features">
+            <li class="active">3 business profiles</li>
+            <li class="active">Full 30-day calendar</li>
+            <li class="active">Instagram & Facebook</li>
+            <li class="active">Hashtag sets</li>
+            <li class="active">Best posting times</li>
+            <li class="active">Promo post ideas</li>
+            <li>TikTok & LinkedIn</li>
+            <li>Download export</li>
+          </ul>
+          <div class="plan-diff">
+            <div class="plan-diff-row">
+              <span>✨</span><span>Promo ideas built into every week</span>
+            </div>
+          </div>
+          <button
+            class="btn-primary"
+            style="
+              display: block;
+              width: 100%;
+              text-align: center;
+              padding: 0.75rem;
+              margin-top: 1rem;
+            "
+            onclick="openPlanModal('growth')"
+          >
+            Get Growth
+          </button>
+        </div>
+        <div class="pricing-card">
+          <div class="pricing-label">Agency</div>
+          <div class="pricing-price"><sup>$</sup>59</div>
+          <div class="pricing-period">per month</div>
+          <ul class="pricing-features">
+            <li class="active">Unlimited profiles</li>
+            <li class="active">Full 30-day calendar</li>
+            <li class="active">Instagram & Facebook</li>
+            <li class="active">Hashtag sets</li>
+            <li class="active">Best posting times</li>
+            <li class="active">Promo post ideas</li>
+            <li class="active">TikTok & LinkedIn captions</li>
+            <li class="active">Download export .txt</li>
+          </ul>
+          <div class="plan-diff">
+            <div class="plan-diff-row">
+              <span>🚀</span><span>Every platform. One click export.</span>
+            </div>
+          </div>
+          <button
+            class="btn-outline"
+            style="margin-top: 1rem"
+            onclick="openPlanModal('agency')"
+          >
+            Get Agency
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="reveal">
+        <div class="section-label">FAQ</div>
+        <h2 class="section-title">Quick answers.</h2>
+      </div>
+      <div class="faq-list reveal">
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q">
+            What’s the difference between the plans?<span class="faq-icon"
+              >+</span
+            >
+          </div>
+          <div class="faq-a">
+            Free gives you a 7-day preview to test the vibe. Starter unlocks a
+            full 30-day calendar with posting times. Growth adds promo post
+            ideas baked into your calendar. Agency gets you TikTok & LinkedIn
+            captions and a downloadable export.
+          </div>
+        </div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q">
+            Do I need to know anything about social media?<span class="faq-icon"
+              >+</span
+            >
+          </div>
+          <div class="faq-a">
+            Nope. If you can copy and paste, you can use LocalDrop. We handle
+            the thinking — you just post.
+          </div>
+        </div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q">
+            What types of businesses does this work for?<span class="faq-icon"
+              >+</span
+            >
+          </div>
+          <div class="faq-a">
+            Any local service business: mechanics, sweet shops, pool cleaners,
+            barbershops, nail salons, restaurants, and more.
+          </div>
+        </div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q">
+            Can I cancel anytime?<span class="faq-icon">+</span>
+          </div>
+          <div class="faq-a">
+            Yes, absolutely. No contracts, no cancellation fees. Cancel any time
+            from your dashboard in one click.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section">
+      <div class="cta-glow"></div>
+      <h2 class="reveal">
+        Stop going quiet.<br />Start
+        <em style="color: var(--accent); font-style: normal">dropping</em>
+        content.
+      </h2>
+      <p class="reveal">
+        Join local businesses already saving hours every month.
+      </p>
+      <button
+        class="btn-primary reveal"
+        style="font-size: 1rem; padding: 1rem 2.5rem"
+        onclick="openPrimaryAction(event)"
+      >
+        Start for free
+      </button>
+    </section>
+
+    <footer>
+      <div class="logo">Local<span>Drop</span></div>
+      <ul class="footer-links">
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="terms.html">Terms</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <p>2026 LocalDrop. All rights reserved.</p>
+    </footer>
+
+    <div class="modal-overlay" id="authModal">
+      <div class="modal">
+        <button class="modal-close" onclick="closeModal('authModal')">×</button>
+        <div class="modal-logo">Local<span>Drop</span></div>
+        <div class="modal-tagline">Your social media on autopilot.</div>
+        <div class="modal-tabs">
+          <button
+            class="modal-tab active"
+            id="tabSignup"
+            onclick="switchTab('signup')"
+          >
+            Create account
+          </button>
+          <button
+            class="modal-tab"
+            id="tabSignin"
+            onclick="switchTab('signin')"
+          >
+            Sign in
+          </button>
+        </div>
+        <div id="formSignup">
+          <div class="modal-field">
+            <label>Email</label>
+            <input
+              type="email"
+              id="signupEmail"
+              placeholder="you@example.com"
+            />
+          </div>
+          <div class="modal-field">
+            <label>Password</label>
+            <input
+              type="password"
+              id="signupPassword"
+              placeholder="Min. 6 characters"
+            />
+          </div>
+          <button class="modal-submit" id="signupBtn" onclick="doSignup()">
+            Create free account
+          </button>
+        </div>
+        <div id="formSignin" style="display: none">
+          <div class="modal-field">
+            <label>Email</label>
+            <input
+              type="email"
+              id="signinEmail"
+              placeholder="you@example.com"
+            />
+          </div>
+          <div class="modal-field">
+            <label>Password</label>
+            <input
+              type="password"
+              id="signinPassword"
+              placeholder="Your password"
+            />
+          </div>
+          <button class="modal-submit" id="signinBtn" onclick="doSignin()">
+            Sign in
+          </button>
+        </div>
+        <div class="modal-msg" id="authMsg"></div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="planModal">
+      <div class="plan-modal">
+        <button class="modal-close" onclick="closeModal('planModal')">×</button>
+        <div class="plan-modal-title">Choose your plan</div>
+        <div class="plan-modal-sub">
+          Upgrade to unlock more posts, platforms, and features.
+        </div>
+        <div class="plan-select-grid">
+          <div
+            class="plan-select-card"
+            id="psc-starter"
+            onclick="selectPlanCard('starter')"
+          >
+            <div class="plan-select-name">Starter</div>
+            <div class="plan-select-price">$19 / month</div>
+            <div class="plan-select-features">
+              <div class="f">Full 30-day calendar</div>
+              <div class="f">Best posting times</div>
+              <div class="f">Instagram & Facebook</div>
+              <div class="f">1 business profile</div>
+            </div>
+          </div>
+          <div
+            class="plan-select-card"
+            id="psc-growth"
+            onclick="selectPlanCard('growth')"
+          >
+            <div class="plan-select-name" style="color: var(--accent3)">
+              Growth Popular
+            </div>
+            <div class="plan-select-price">$29 / month</div>
+            <div class="plan-select-features">
+              <div class="f">Full 30-day calendar</div>
+              <div class="f">Best posting times</div>
+              <div class="f">Promo ideas built in</div>
+              <div class="f">3 business profiles</div>
+            </div>
+          </div>
+          <div
+            class="plan-select-card"
+            id="psc-agency"
+            onclick="selectPlanCard('agency')"
+          >
+            <div class="plan-select-name" style="color: var(--accent2)">
+              Agency
+            </div>
+            <div class="plan-select-price">$59 / month</div>
+            <div class="plan-select-features">
+              <div class="f">30-day calendar</div>
+              <div class="f">TikTok & LinkedIn</div>
+              <div class="f">Download export</div>
+              <div class="f">Unlimited profiles</div>
+            </div>
+          </div>
+          <div
+            class="plan-select-card"
+            id="psc-free"
+            onclick="selectPlanCard('free')"
+          >
+            <div class="plan-select-name" style="color: var(--muted)">
+              Stay Free
+            </div>
+            <div class="plan-select-price">$0 forever</div>
+            <div class="plan-select-features">
+              <div class="f">7-day preview calendar</div>
+              <div class="f">Instagram & Facebook</div>
+              <div class="f">Hashtag sets</div>
+            </div>
+          </div>
+        </div>
+        <button
+          class="plan-confirm-btn"
+          id="planConfirmBtn"
+          onclick="confirmPlan()"
+        >
+          Confirm plan
+        </button>
+        <div class="modal-msg" id="planMsg"></div>
+      </div>
+    </div>
+
+    <script>
+      const SB_URL = "https://dzpngulsmuttsmhlfhfa.supabase.co";
+      const SB_ANON = "YOUR_SUPABASE_ANON_KEY";
+      const sb = window.supabase
+        ? supabase.createClient(SB_URL, SB_ANON)
+        : null;
+
+      let currentUser = null;
+      let currentPlan = "free";
+      let freeTrialUsed = false;
+      let selectedPlanCard = null;
+      let generatedPosts = [];
+
+      const PLANCONFIG = {
+        free: {
+          label: "Free",
+          days: 7,
+          postingTimes: false,
+          promoIdeas: false,
+          extraPlatforms: false,
+          download: false,
+          profiles: 1,
+        },
+        starter: {
+          label: "Starter",
+          days: 30,
+          postingTimes: true,
+          promoIdeas: false,
+          extraPlatforms: false,
+          download: false,
+          profiles: 1,
+        },
+        growth: {
+          label: "Growth",
+          days: 30,
+          postingTimes: true,
+          promoIdeas: true,
+          extraPlatforms: false,
+          download: false,
+          profiles: 3,
+        },
+        agency: {
+          label: "Agency",
+          days: 30,
+          postingTimes: true,
+          promoIdeas: true,
+          extraPlatforms: true,
+          download: true,
+          profiles: Infinity,
+        },
+      };
+
+      function showToast(msg, type = "success") {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.style.borderColor =
+          type === "error" ? "var(--accent2)" : "var(--accent)";
+        t.classList.add("show");
+        clearTimeout(window.toastTimer);
+        window.toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+      }
+
+      function showInlineMsg(el, msg, type = "error") {
+        el.className = "modal-msg " + type;
+        el.textContent = msg;
+      }
+
+      function closeMsg(el) {
+        el.className = "modal-msg";
+        el.textContent = "";
+      }
+
+      function openModal(e, which) {
+        if (e) e.preventDefault();
+        if (which === "auth" && currentUser) {
+          scrollToDemo();
+          return;
+        }
+        document.getElementById("authModal").classList.add("active");
+        if (which === "auth") switchTab("signup");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("active");
+      }
+
+      function switchTab(tab) {
+        document
+          .getElementById("tabSignup")
+          .classList.toggle("active", tab === "signup");
+        document
+          .getElementById("tabSignin")
+          .classList.toggle("active", tab === "signin");
+        document.getElementById("formSignup").style.display =
+          tab === "signup" ? "block" : "none";
+        document.getElementById("formSignin").style.display =
+          tab === "signin" ? "block" : "none";
+        closeMsg(document.getElementById("authMsg"));
+      }
+
+      function selectPlanCard(plan) {
+        selectedPlanCard = plan;
+        document
+          .querySelectorAll(".plan-select-card")
+          .forEach((c) => c.classList.remove("selected"));
+        document.getElementById("psc-" + plan).classList.add("selected");
+      }
+
+      function confirmPlan() {
+        if (!selectedPlanCard) {
+          showInlineMsg(
+            document.getElementById("planMsg"),
+            "Please choose a plan.",
+          );
+          return;
+        }
+        showToast("Plan selected: " + PLANCONFIG[selectedPlanCard].label);
+        closeModal("planModal");
+      }
+
+      function openPlanModal(plan) {
+        selectedPlanCard = plan;
+        document
+          .querySelectorAll(".plan-select-card")
+          .forEach((c) => c.classList.remove("selected"));
+        document.getElementById("psc-" + plan).classList.add("selected");
+        document.getElementById("planModal").classList.add("active");
+      }
+
+      function toggleFaq(el) {
+        el.classList.toggle("open");
+      }
+
+      function getSelectedPlatforms() {
+        return [
+          "platformInstagram",
+          "platformFacebook",
+          "platformLinkedIn",
+          "platformTikTok",
+        ]
+          .map((id) => document.getElementById(id))
+          .filter((el) => el && el.checked)
+          .map((el) => el.value);
+      }
+
+      function getBizType() {
+        return document.getElementById("bizType").value.trim();
+      }
+
+      function getDeals() {
+        return document.getElementById("deals").value.trim();
+      }
+
+      function scrollToDemo() {
+        document
+          .getElementById("demo")
+          .scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function openPrimaryAction(e) {
+        if (e) e.preventDefault();
+        if (currentUser) {
+          scrollToDemo();
+          return;
+        }
+        openModal(e, "auth");
+      }
+
+      document.getElementById("heroTryBtn").addEventListener("click", (e) => {
+        if (currentUser) {
+          e.preventDefault();
+          scrollToDemo();
+        }
+      });
+
+      async function handleGenerate() {
+        if (!currentUser) {
+          showToast("Please sign in to generate.", "error");
+          openModal(null, "auth");
+          return;
+        }
+        const platforms = getSelectedPlatforms();
+        const bizType = getBizType();
+        const deals = getDeals();
+
+        if (!platforms.length) {
+          showToast("Please select at least one platform.", "error");
+          return;
+        }
+        if (!bizType) {
+          showToast("Please choose a business first.", "error");
+          return;
+        }
+
+        renderPreviewLoading();
+        try {
+          const res = await fetch(
+            "https://your-serverless-proxy.example/generate",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                bizType,
+                deals,
+                platforms,
+                plan: currentPlan,
+              }),
+            },
+          );
+          if (!res.ok) throw new Error("Generation failed.");
+          const data = await res.json();
+          generatedPosts = data.posts || [];
+          renderGeneratedPosts();
+          document.getElementById("calBadge").textContent = "generated";
+          document.getElementById("calBadge").className = "cal-badge generated";
+          document.getElementById("copyAllBtn").classList.add("visible");
+          document.getElementById("downloadBtn").classList.add("visible");
+          showToast("Calendar generated!");
+        } catch (err) {
+          showToast("Could not generate calendar.", "error");
+          renderPreviewError(err.message || "Unknown error");
+        }
+      }
+
+      function renderPreviewLoading() {
+        const el = document.getElementById("calPosts");
+        el.innerHTML = `
+          <div class="cal-post visible" style="justify-content:center">
+            <div class="loading-spinner"></div>
+            <div>
+              <div class="loading-title">Generating your calendar...</div>
+              <div class="loading-sub">Crafting platform-specific posts for your business.</div>
+            </div>
+          </div>`;
+      }
+
+      function renderPreviewError(msg) {
+        document.getElementById("calPosts").innerHTML = `
+          <div class="cal-post visible" style="border-color: rgba(255,107,53,.3)">
+            <div class="cal-day week4">!</div>
+            <div class="cal-post-content">
+              <div class="cal-platform tiktok">Error</div>
+              <div class="cal-caption">${escapeHtml(msg)}</div>
+            </div>
+          </div>`;
+      }
+
+      function renderGeneratedPosts() {
+        const el = document.getElementById("calPosts");
+        el.innerHTML = "";
+        const weeks = Math.ceil(generatedPosts.length / 7);
+        for (let w = 0; w < weeks; w++) {
+          const lbl = document.createElement("div");
+          lbl.className = "cal-week-label";
+          lbl.textContent = "Week " + (w + 1);
+          el.appendChild(lbl);
+          generatedPosts.slice(w * 7, (w + 1) * 7).forEach((post) => {
+            const card = document.createElement("div");
+            const pKey = normalizePlatform(post.platform);
+            card.className = "cal-post visible";
+            card.innerHTML = `
+              <div class="cal-day week${Math.min(w + 1, 4)}">${post.day || ""}</div>
+              <div class="cal-post-content">
+                <div class="cal-platform ${pKey}">${escapeHtml(post.platform || "")}</div>
+                <div class="cal-caption">${escapeHtml(post.caption || "")}</div>
+                <div class="cal-tags">${escapeHtml(post.tags || "")}</div>
+                <div class="cal-meta">
+                  ${post.bestTime ? `<span class="cal-time">${escapeHtml(post.bestTime)}</span>` : ""}
+                  ${post.promoIdea ? `<span class="cal-promo">${escapeHtml(post.promoIdea)}</span>` : ""}
+                </div>
+              </div>`;
+            el.appendChild(card);
+          });
+        }
+      }
+
+      function normalizePlatform(value) {
+        const v = (value || "").toLowerCase();
+        if (v.includes("instagram")) return "instagram";
+        if (v.includes("facebook")) return "facebook";
+        if (v.includes("linkedin")) return "linkedin";
+        if (v.includes("tiktok")) return "tiktok";
+        return "instagram";
+      }
+
+      function escapeHtml(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function copyAllPosts() {
+        if (!generatedPosts.length)
+          return showToast("Nothing to copy yet.", "error");
+        const txt = generatedPosts
+          .map((p) => `Day ${p.day}\n${p.caption}\n${p.tags}`)
+          .join("\n\n---\n\n");
+        navigator.clipboard
+          .writeText(txt)
+          .then(() => showToast("All posts copied!"));
+      }
+
+      function downloadPosts() {
+        if (!generatedPosts.length)
+          return showToast("Nothing to download yet.", "error");
+        const txt = generatedPosts
+          .map((p) => `Day ${p.day}\n${p.caption}\n${p.tags}`)
+          .join("\n\n---\n\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain" }));
+        a.download = "localdrop-calendar.txt";
+        a.click();
+        showToast("Downloaded!");
+      }
+
+      function renderPlanPerks() {
+        const list = document.getElementById("planPerksList");
+        const config = PLANCONFIG[currentPlan];
+        const perks = [
+          { label: `${config.days}-day calendar`, active: true },
+          { label: "Instagram & Facebook", active: true },
+          {
+            label: "TikTok & LinkedIn",
+            active:
+              config.extraPlatforms || currentPlan === "free" ? true : false,
+          },
+          { label: "Best posting times", active: config.postingTimes },
+          { label: "Promo ideas", active: config.promoIdeas },
+          { label: "Download export", active: config.download },
+        ];
+        list.innerHTML = perks
+          .map(
+            (p) =>
+              `<div class="plan-perk ${p.active ? "perk-active" : "perk-locked"}"><span class="dot"></span>${p.label}</div>`,
+          )
+          .join("");
+      }
+
+      function applyUser(user) {
+        currentUser = user;
+        document.getElementById("nav-auth-li").style.display = "none";
+        document.getElementById("nav-user-area").style.display = "flex";
+        document.getElementById("nav-user-email").textContent =
+          user.email || "Signed in";
+        document.getElementById("nav-plan-badge").textContent =
+          PLANCONFIG[currentPlan].label;
+        document.getElementById("authGate").style.display = "none";
+        document.getElementById("generateBtn").style.display = "block";
+        document.getElementById("planPerks").classList.add("visible");
+        renderPlanPerks();
+      }
+
+      function applyGuest() {
+        currentUser = null;
+        currentPlan = "free";
+        freeTrialUsed = false;
+        document.getElementById("nav-auth-li").style.display = "";
+        document.getElementById("nav-user-area").style.display = "none";
+        document.getElementById("generateBtn").style.display = "none";
+        document.getElementById("authGate").style.display = "block";
+        document.getElementById("planPerks").classList.remove("visible");
+      }
+
+      async function loadUser() {
+        if (!sb) {
+          applyGuest();
+          return;
+        }
+        const { data: sessionData } = await sb.auth.getSession();
+        const session = sessionData?.session;
+        if (session?.user) {
+          currentPlan = "free";
+          applyUser(session.user);
+        } else applyGuest();
+
+        sb.auth.onAuthStateChange((_e, session2) => {
+          if (session2?.user) {
+            currentPlan = "free";
+            applyUser(session2.user);
+          } else {
+            applyGuest();
+          }
+        });
+      }
+
+      async function doSignup() {
+        const email = document.getElementById("signupEmail").value.trim();
+        const password = document.getElementById("signupPassword").value.trim();
+        const msg = document.getElementById("authMsg");
+        if (!email || !password) {
+          showInlineMsg(msg, "Please fill in both fields.");
+          return;
+        }
+        showInlineMsg(msg, "Signing up...", "success");
+      }
+
+      async function doSignin() {
+        const email = document.getElementById("signinEmail").value.trim();
+        const password = document.getElementById("signinPassword").value.trim();
+        const msg = document.getElementById("authMsg");
+        if (!email || !password) {
+          showInlineMsg(msg, "Please fill in both fields.");
+          return;
+        }
+        showInlineMsg(msg, "Signing in...", "success");
+      }
+
+      function signOut() {
+        currentUser = null;
+        applyGuest();
+        showToast("Signed out.");
+      }
+
+      function visibleReveal() {
+        document.querySelectorAll(".reveal").forEach((el, i) => {
+          setTimeout(() => el.classList.add("visible"), i * 80);
+        });
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        loadUser();
+        visibleReveal();
+        renderPlanPerks();
+        document.getElementById("generateBtn").style.display = "none";
+      });
+    </script>
+  </body>
+</html>
